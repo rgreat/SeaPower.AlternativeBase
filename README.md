@@ -11,10 +11,12 @@ in any combination.
 | src/TabScroll.cs | the strip of tabs of a settings window as one line: scrolled by the arrow buttons (visible only while the tabs do not fit) and the wheel; the chosen tab is kept in view |
 | src/SettingsShotKit.cs | screenshots of every tab of a settings window, the window fitted to each tab; IShotWindow is what a mod implements for its window |
 | src/SettingsHub.cs | one menu entry (main menu / pause menu) for the settings of all installed rgreat mods (protocol v1) |
+| src/StatusHub.cs | the data layer of the state of weapons (protocol `rgreat.status.v1`): fixed categories, providers (each mod; the most detailed answers first), the game's own state for the providers, ready data for drawing (Line, Group), a shared palette, one owner of the bottom panel. Only in Weapons Control and Damage Model |
+| src/StatusPanel.cs | draws the colours of the game's bottom panel of weapons and of their tooltips from StatusHub's ready data (no logic of its own): installed by each mod, painted by one (StatusHub.Panel); one shared on/off setting, like the language. Only in Weapons Control and Damage Model |
 
-tools/sync.sh copies the files into the sibling folders seapower.alternativegameinterface, seapower.alternativeweaponscontrol,
-seapower.alternativedamagemodel, seapower.alternativespecialeffects (src/). Change a file here, run the script, build the mods.
-Never edit a copy inside a mod.
+tools/sync.sh copies the files into the sibling folders seapower.alternativegameinterface (or seapower.smartwindows), seapower.alternativeweaponscontrol,
+seapower.alternativedamagemodel, seapower.alternativespecialeffects (src/); each file only to the mods that use it (the lists in the script).
+Change a file here, run the script, build the mods. Never edit a copy inside a mod.
 
 ## Switch between the mods' windows
 
@@ -58,3 +60,28 @@ The Language setting is no longer a row of each mod: it is a drop-down at the ri
 
 ## Last active mod (kit + hub)
 `ModRow()` calls `SettingsHub.MarkLast(Id)` every time a mod's settings window is built, so the hub's `last` (AppDomain data `rgreat.settings.v1.last`) is always the mod whose window was on the screen last, however it was opened (menu button, a gear, the row of the mods). The menu button opens that mod's window; the gear of the World View window uses `SettingsHub.OpenLastOther(anchor, ownId)` (another active mod used last -> its window, else the caller opens its own). Not verified in game.
+
+## Weapon status (StatusHub, StatusPanel)
+
+`StatusHub` is the data layer of the state of weapons, `StatusPanel` a display of it (the game's bottom panel of weapons and its tooltips; the
+Weapons tab of Weapons Control is another one). The mods prepare the data, a display only draws what comes ready from the hub.
+
+Categories: 0 ready, 1 engaging, 2 reload, 3 damaged, 4 off / empty, 5 waiting, 6 sensors off, 7 sensors lost, 8 partly damaged (groups only);
+-1 unknown. The numbers are the protocol and never change.
+
+Providers (`Register`): every mod that knows the state of systems. The order is the detail, lower first: Weapons Control 20 (its categories:
+queues, warm-up, magazines, which launcher needs directors), Damage Model 30 (`GameCategory`: the game's own state). `Category` takes the answer
+of the first active provider that answers; a provider uses `GameCategory` for what it has nothing more to say, so each mod alone covers every system.
+For drawing: `Line(system)` - category, colour (0 = the game's look) and the provider's text; `Group(entry)` - category and colour of an entry
+(all damaged, some damaged, none damaged but some off). Weapons Control gives the palette (`SetPalette`, order 20).
+The lists in AppDomain (providers, panel candidates) are replaced at a registration, never changed in place: each copy keeps a snapshot
+while the list is the same object, so a lookup allocates nothing. `Line(..., out own)` tells a provider's text from the game's: the panel writes
+only the provider's own text into the tooltip, the game's stays bound.
+`StatusPanel` walks no tree: it follows the game's layout (MainGameView.xaml: the selection's ContentControl, row 2 column 0 of the view's Grid ->
+ObjectEffectors -> the ItemsControl of WeaponEntries -> the containers; the tooltip: its Grid -> the ItemsControl of WeaponSystems, row 5), once,
+and then only compares references each second. When the game changes that layout it logs it once and leaves the panel uncoloured: check the
+XAML of a new game version against this way.
+
+`StatusPanel`: every mod that has it installs it and ticks it; the one `StatusHub.Panel` names (the active candidate of the lowest order) paints,
+the other keeps still, so the panel works with either mod alone and is painted once with both. Its on/off is one setting for both mods
+(`JoinSetting` / `SetSetting`, like the language).
