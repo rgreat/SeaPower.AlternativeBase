@@ -18,3 +18,4 @@ copy() {   # file, then the mods it goes to
 
 for f in TabScroll.cs SettingsShotKit.cs SettingsKit.cs SettingsHub.cs; do copy "$f" $agi $awc $adm $ase; done
 for f in StatusHub.cs StatusPanel.cs; do copy "$f" $awc $adm; done   # the state of weapons: the mods that show it
+for f in DeckPoints.cs; do copy "$f" $adm $ase; done               # the deck-point core: the mods that place points on the deck
