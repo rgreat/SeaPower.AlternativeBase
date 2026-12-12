@@ -119,7 +119,8 @@ namespace Rgreat.Hub
         static System.Runtime.CompilerServices.ConditionalWeakTable<object, ShipPoints> _shipPoints = new System.Runtime.CompilerServices.ConditionalWeakTable<object, ShipPoints>();
 
         /// <summary>Deck points of any ship (unit = SeaPower.ObjectBase); null if the feature did not start or the ship is not ready yet
-        /// (tried again next time). A ship without usable points gets an object with Exact = false (kept).</summary>
+        /// (tried again next time). A ship without usable points gets an object with Exact = false (kept). A ship whose Compartments are
+        /// not wired yet (during Compartments.Init) is not cached: the same call a tick later recomputes it.</summary>
         /// <summary>Ships the user took off the Deck Points (the settings window): treated like a ship with no hull collider.</summary>
         public static Func<object, bool> NoPoints = c => false;
         static readonly ShipPoints _noPoints = new ShipPoints { Hull = new List<Component>() };
@@ -158,7 +159,10 @@ namespace Rgreat.Hub
             try
             {
                 object comp = _pCompartments.GetValue(unit, null);
-                if (comp == null) { keep = true; return new ShipPoints(); }          // not a ship with compartments
+                if (comp == null) return new ShipPoints();          // not a ship with compartments - or not wired yet (the game assigns
+                                                                    // Vessel._compartments after the Compartments constructor runs, so during
+                                                                    // Compartments.Init the property still reads null; never cached, the next
+                                                                    // call recomputes)
                 object obp = _fObp.GetValue(unit);
                 if (obp == null) { Trace("Deck corners: '" + SafeName(unit) + "' has no ObjectBaseParameters; collider overlay and points are off."); return null; }
                 var hull = HullColliders(obp);
