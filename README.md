@@ -19,6 +19,8 @@ tools/sync.sh copies the files into the sibling folders seapower.alternativegame
 seapower.alternativedamagemodel, seapower.alternativespecialeffects (src/); each file only to the mods that use it (the lists in the script).
 Change a file here, run the script, build the mods. Never edit a copy inside a mod.
 
+Push rule (the owner's word, 2026-12-12): the canon is pushed **only together with a release of the mods that use the change** — in the same chain as the new mod zips (build → zip → commit+push the mods and the canon → issue), never earlier and never on its own: a canon ahead of the mods breaks the owner's builds (sync.sh brings in a kit his csproj / code do not expect yet).
+
 ## Switch between the mods' windows
 
 The mods keep separate settings windows. `WinFrame.ModRow` puts a row with the names of the installed mods at the top of each; a click hides the
