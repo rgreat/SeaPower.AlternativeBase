@@ -21,6 +21,13 @@ Change a file here, run the script, build the mods. Never edit a copy inside a m
 
 Push rule (the owner's word, 2026-12-12): the canon is pushed **only together with a release of the mods that use the change** — in the same chain as the new mod zips (build → zip → commit+push the mods and the canon → issue), never earlier and never on its own: a canon ahead of the mods breaks the owner's builds (sync.sh brings in a kit his csproj / code do not expect yet).
 
+## Shipped in
+
+The Workshop release of 2026-12-12 (Alternative Game Interface 2.10.0, Alternative Weapons Control 2.1.0, Alternative Damage Model 2.4.0,
+Alternative Special Effects 1.7.0) compiles exactly the kit in `src/` as of this state. The kit copies in the mods' release repositories
+(`SeaPower.<Mod>`, `src/`) were checked against this canon byte for byte on 2026-12-13: all seven files match. This entry is a
+documentation-only record: `src/` and `tools/` are untouched, so the owner's build chain is unaffected.
+
 ## Switch between the mods' windows
 
 The mods keep separate settings windows. `WinFrame.ModRow` puts a row with the names of the installed mods at the top of each; a click hides the
